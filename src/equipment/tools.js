@@ -17,6 +17,27 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
   element('button', 'width:78px', bar).textContent = 'Journal';
   bar.lastChild.onclick = openJournal;
   const tell = text => { say.textContent = text; sayTime = 4; };
+  const spiritPanel = element('form', 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,86vw);padding:14px;background:#090b12f2;border:1px solid #a9b9d8;border-radius:10px;box-shadow:0 0 28px #000;z-index:8;display:none;pointer-events:auto');
+  spiritPanel.innerHTML = '<div style="font: bold 17px Georgia;color:#e6e1d5;margin-bottom:8px">SPIRIT BOX — ASK A QUESTION</div><input aria-label="Spirit Box question" maxlength="120" placeholder="Type your question..." style="box-sizing:border-box;width:100%;padding:10px;background:#151a25;color:#fff;border:1px solid #7184a5;border-radius:6px;font:14px Georgia"><div style="display:flex;gap:8px;margin-top:9px;justify-content:flex-end"><button type="button" data-close>Close</button><button type="submit">Ask Ghost</button></div>';
+  const spiritInput = spiritPanel.querySelector('input');
+  spiritPanel.addEventListener('submit', e => {
+    e.preventDefault();
+    const question = spiritInput.value.trim();
+    if (!question) { spiritInput.focus(); return; }
+    const p = window.__phantomPlayerPosition;
+    const close = p && Math.hypot(p.x - ghost.figure.position.x, p.z - ghost.figure.position.z) < 5;
+    const answer = close && ghost.has(1) ? 'YES' : 'NO';
+    spiritPanel.style.display = 'none';
+    spiritInput.value = '';
+    tell('SPIRIT BOX: ' + answer);
+    click();
+  });
+  spiritPanel.querySelector('[data-close]').onclick = () => { spiritPanel.style.display = 'none'; };
+  const openSpiritBox = () => {
+    if (spiritPanel.style.display === 'block') return;
+    spiritPanel.style.display = 'block';
+    spiritInput.focus();
+  };
 
   const names = ['Flashlight', 'EMF Reader', 'Thermometer', 'UV Light', 'Spirit Box', 'Writing Book', 'D.O.T.S. Projector', 'Video Camera'];
   const items = names.map((name, i) => {
@@ -60,7 +81,7 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
 
   let beepIn = 0;
   const done = new Set();
-  const HINTS = ['M: light on/off', 'Lights rise where the ghost touched something', 'Find the cold room', 'Look at doors and switches for prints', 'R: ask a question near the ghost', 'B: leave it in the cold room', 'Watch the dots for a shape. B: set it down', 'V: night vision. B: set it down'];
+  const HINTS = ['M: light on/off', 'Lights rise where the ghost touched something', 'Find the cold room', 'Look at doors and switches for prints', 'R: type a question near the ghost', 'B: leave it in the cold room', 'Watch the dots for a shape. B: set it down', 'V: night vision. B: set it down'];
   const keys = element('div', 'position:fixed;left:8px;bottom:6px;white-space:pre;font-size:11px;line-height:15px;background:#0008;padding:4px 6px;pointer-events:none');
   keys.textContent = 'WASD move  Shift run  C crouch\nE pick up/use  B drop  M on/off  1-3 slot\nF torch  R ask  V camera  P photo\nT talk  J journal  H pill  Esc menu';
   if (matchMedia('(pointer: coarse)').matches) keys.remove();
@@ -76,11 +97,7 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
       if (code === 'KeyM' && item) { item.on = !item.on; click(); }
       if (code === 'KeyF') { const f = inv.find(i => i?.id === 0); if (f) f.on = !f.on; }
       if (code === 'KeyR' && item?.id === 4 && !item.on) tell('Press M to switch the Spirit Box on');
-      if (code === 'KeyR' && item?.id === 4 && item.on) {
-        const close = Math.hypot(p.x - ghost.figure.position.x, p.z - ghost.figure.position.z) < 4;
-        const words = ['“Behind you.”', '“Leave.”', '“Cold…”', '“Here.”'];
-        tell(close && ghost.has(1) && Math.random() < .6 ? words[Math.floor(Math.random() * 4)] : '…static…');
-      }
+      if (code === 'KeyR' && item?.id === 4 && item.on) openSpiritBox();
       if (code === 'KeyV') {
         const cam = items[7];
         watching = !watching && cam.on && (!!placed(cam) || inv[sel] === cam);
@@ -91,6 +108,7 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
     },
     update(dt, p, crouching) {
       const room = roomOf(p), item = inv[sel], holding = id => item?.id === id && item.on;
+      window.__phantomPlayerPosition = p;
       sanity = Math.max(0, sanity - dt * (house.lamps[room].intensity > 0 ? .06 : .25));
       torch.visible = holding(3) || inv.some(i => i?.id === 0 && i.on);
       torch.color.set(holding(3) ? '#8b4dff' : '#fff1d6');
