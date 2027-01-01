@@ -32,6 +32,8 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
     const slot = inv[sel] ? inv.indexOf(null) : sel;
     if (slot < 0) return tell('Slots full. Drop something first.');
     inv[slot] = item; sel = slot; click();
+    if (item.id === 0) item.on = true;
+    tell(item.name + ' added to slot ' + (slot + 1));
     scene.remove(item.mesh);
     house.solids.splice(house.solids.indexOf(item.mesh), 1);
   }
@@ -57,6 +59,11 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
   scene.add(dots, shade);
 
   const done = new Set();
+  const HINTS = ['M: light on/off', 'Lights rise where the ghost touched something', 'Find the cold room', 'Look at doors and switches for prints', 'R: ask a question near the ghost', 'B: leave it in the cold room', 'Watch the dots for a shape. B: set it down', 'V: night vision. B: set it down'];
+  const keys = element('div', 'position:fixed;left:8px;bottom:6px;white-space:pre;font-size:11px;line-height:15px;background:#0008;padding:4px 6px;pointer-events:none');
+  keys.textContent = 'WASD move  Shift run  C crouch\nE pick up/use  B drop  M on/off  1-3 slot\nF torch  R ask  V camera  P photo\nT talk  J journal  H pill  Esc menu';
+  if (matchMedia('(pointer: coarse)').matches) keys.remove();
+  const lamp = new THREE.PointLight('#ffd9a0', 5, 5); lamp.position.set(MAP.spawn[0] + 1.3, 2.2, MAP.spawn[1]); scene.add(lamp);
   const hand = createViewModel(renderer, scene);
   return {
     ghost, done, tell, drawHand: () => { if (!watching) hand.draw(); }, addPills: n => { pills += n; },
@@ -64,9 +71,10 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
     key(code, p) {
       const n = Number(code.replace('Digit', '')), item = inv[sel];
       if (n >= 1 && n <= 3) sel = n - 1;
-      if (code === 'KeyG') drop(p);
-      if (code === 'KeyQ' && item) { item.on = !item.on; click(); }
+      if (code === 'KeyB') drop(p);
+      if (code === 'KeyM' && item) { item.on = !item.on; click(); }
       if (code === 'KeyF') { const f = inv.find(i => i?.id === 0); if (f) f.on = !f.on; }
+      if (code === 'KeyR' && item?.id === 4 && !item.on) tell('Press M to switch the Spirit Box on');
       if (code === 'KeyR' && item?.id === 4 && item.on) {
         const close = Math.hypot(p.x - ghost.figure.position.x, p.z - ghost.figure.position.z) < 4;
         const words = ['“Behind you.”', '“Leave.”', '“Cold…”', '“Here.”'];
@@ -74,11 +82,11 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
       }
       if (code === 'KeyV') {
         const cam = items[7];
-        watching = !watching && !!placed(cam) && cam.on;
+        watching = !watching && cam.on && (!!placed(cam) || inv[sel] === cam);
         if (watching) { monitor.position.copy(cam.mesh.position).setY(1.2); monitor.rotation.set(0, cam.mesh.rotation.y, 0); }
-        else tell('Turn the camera on and drop it, then watch.');
+        else tell('Hold or drop the camera and press M to switch it on.');
       }
-      if (code === 'KeyM' && pills) { pills--; sanity = Math.min(100, sanity + 30); tell('Sanity restored'); }
+      if (code === 'KeyH' && pills) { pills--; sanity = Math.min(100, sanity + 30); tell('Sanity restored'); }
     },
     update(dt, p, crouching) {
       const room = roomOf(p), item = inv[sel], holding = id => item?.id === id && item.on;
@@ -97,12 +105,13 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
       }
       clock = (clock + dt) % 12;
       const laser = items[6];
-      dots.visible = !!placed(laser) && laser.on;
-      dots.position.copy(laser.mesh.position).setY(0);
+      dots.visible = laser.on && (!!placed(laser) || holding(6));
+      if (holding(6)) dots.position.set(p.x, 0, p.z); else dots.position.copy(laser.mesh.position).setY(0);
       shade.visible = dots.visible && ghost.has(5) && roomOf(dots.position) === ghost.home && clock < 3;
       shade.position.set(dots.position.x + clock - 1.5, .9, dots.position.z);
       orbs.rotation.y += dt * .2;
-      if (!placed(items[7]) || !items[7].on) watching = false;
+      if (!items[7].on || !(placed(items[7]) || holding(7))) watching = false;
+      if (watching && holding(7)) { camera.getWorldPosition(monitor.position); monitor.quaternion.copy(camera.quaternion); }
       renderer.toneMappingExposure = watching ? 4 : 1;
 
       const level = ghost.emf > 0 && Math.hypot(p.x - ghost.emfAt.x, p.z - ghost.emfAt.z) < 2.5 ? ghost.level : 1;
@@ -116,7 +125,7 @@ export function createGame(scene, house, camera, torch, renderer, onDeath, openJ
       const reading = !item ? '' : !item.on ? 'OFF' : item.id === 1 ? '●'.repeat(level) + '○'.repeat(5 - level) + `  EMF ${level}` : item.id === 2 ? `${temp.toFixed(1)} °C` : 'ON';
       slots.forEach((b, i) => { b.textContent = inv[i]?.name || String(i + 1); b.style.borderColor = i === sel ? '#c99a5b' : '#7f93b5'; });
       if ((sayTime -= dt) < 0) say.textContent = '';
-      hud.textContent = `Sanity ${Math.round(sanity)}%  Pills ${pills}\n${item ? item.name + ': ' + reading : 'Empty hand'}${ghost.hunting > 0 ? '\nHUNT! Run, or lights off and crouch' : ''}`;
+      hud.textContent = `Sanity ${Math.round(sanity)}%  Pills ${pills}\n${item ? item.name + ': ' + reading + '\n' + HINTS[item.id] : 'Empty hand'}${ghost.hunting > 0 ? '\nHUNT! Run, or lights off and crouch' : ''}`;
     }
   };
 }
