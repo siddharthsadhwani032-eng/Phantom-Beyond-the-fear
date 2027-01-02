@@ -1,4 +1,0 @@
-{ "name": "phantom-beyond-the-fear", "version": "0.1.0", "type": "module",
-  "author": "MADE BY SIDDHARTH SADHWANI",
-  "scripts": { "start": "node server/server.js" },
-  "dependencies": { "@dimforge/rapier3d-compat": "0.14.0", "express": "4.21.2", "socket.io": "4.8.1", "three": "0.170.0" } }
