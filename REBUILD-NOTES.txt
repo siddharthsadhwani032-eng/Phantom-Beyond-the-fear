@@ -1,0 +1,6 @@
+PHANTOM reconstructed project bundle
+
+Base: PHANTOM-Full-Game-No-Login-Multiplayer.zip from this conversation.
+Applied conversation patches: SpiritBox/Hunt/Hiding, Maple Lodge + Sunny Meadows maps, Q pointer + left-click drop, Mielsie character.
+
+This is a reconstructed source bundle from available conversation artifacts. The new investigation-truck start flow requested later is NOT implemented in this bundle yet. The existing maps/house implementation remains the current gameplay layout.

@@ -1,0 +1,18 @@
+PHANTOM — merged project notes
+
+This package starts from the original phantom-full (2).zip project and applies the lobby, ghost model, Spirit Box, journal/results, keybinds, hunt-light flicker, and wardrobe hiding updates from this chat.
+
+Included updates:
+- Compact horror lobby HTML and lobby-bg.png background asset.
+- Three.js lobby background texture loading and Express route for /lobby-bg.png.
+- Ghost FBX model and texture assets, served under /ghost-assets.
+- Text-based Spirit Box with YES/NO reply UI.
+- Hunt-time light flicker.
+- Two wardrobe hiding spots in the current house map, with capacity set to 2 in the local game logic.
+- Journal submit / investigation report / return-to-lobby flow.
+- In-game keybind panel.
+
+Important limitation:
+- Wardrobe capacity uses a local occupants set in the current implementation; it is not synchronized between multiplayer clients. The current source map module also defines the existing house layout; wardrobes are added to that house layout without replacing the original map layout.
+
+The original project files and existing map/character assets are retained. This is a merged source ZIP, not a claim that every feature has been fully play-tested in a live multiplayer session.
