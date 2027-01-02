@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>PHANTOM — BEYOND THE FEAR</title>
+<style>:root{--bone:#eee8dc;--moon:#a9b7d0;--lamp:#ff263c;--red:#f20b2d;--glass:rgba(7,8,14,.82)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#07090f url('/lobby-bg.png') center center/cover fixed no-repeat;color:var(--bone);font:16px Georgia,serif;user-select:none}
+canvas{position:fixed;inset:0;z-index:1;display:block;width:100%;height:100%;touch-action:none}
+button,select{font:inherit;color:var(--bone);background:linear-gradient(180deg,rgba(20,16,22,.96),rgba(5,6,12,.96));border:1px solid #9aa5bb;border-radius:7px;padding:6px 9px;box-shadow:0 3px 12px #0009,inset 0 0 10px #ffffff08;transition:border-color .18s,box-shadow .18s,transform .18s}
+button:hover,select:hover{border-color:#ff3049;box-shadow:0 0 12px #e5092b55,inset 0 0 10px #ff30491a}
+button:active{transform:scale(.98)}
+[hidden]{display:none!important}
+body:has(#menu:not([hidden])) .hud{display:none!important}
+#menu{position:fixed;inset:0;z-index:3;overflow:hidden;background:linear-gradient(90deg,rgba(3,4,10,.36),rgba(5,7,14,.10) 48%,rgba(3,4,10,.28)),linear-gradient(0deg,rgba(3,3,7,.42),rgba(3,3,7,.04) 45%,rgba(3,3,7,.28));}
+#menu:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.48;background:radial-gradient(ellipse at 50% 48%,transparent 0 20%,rgba(4,5,12,.16) 52%,rgba(2,3,8,.52) 100%),linear-gradient(0deg,rgba(255,20,48,.12),transparent 22%)}
+#menu:after{content:"";position:absolute;left:0;right:0;bottom:0;height:15%;pointer-events:none;background:linear-gradient(0deg,rgba(3,3,7,.88),rgba(7,8,14,.28) 68%,transparent);border-top:1px solid #ff233322}
+#title{position:absolute;z-index:4;top:2.2%;left:0;width:100%;text-align:center;text-shadow:0 3px 8px #000,0 0 18px #e20b2e55;pointer-events:none;font-size:clamp(10px,1.05vw,15px);letter-spacing:.2em;font-weight:bold}
+#title h1{margin:0;letter-spacing:.14em;font-size:clamp(30px,3.5vw,52px);line-height:1;color:#e7e1d8;text-shadow:2px 3px 0 #5b1820,0 0 20px #ff173c66}
+#title small{display:inline-block;margin-top:4px;font-size:clamp(8px,.72vw,11px);letter-spacing:.16em;color:#d8d0c6;border-top:1px solid #d7c9b788;padding:4px 18px 0}
+#online{position:absolute;z-index:5;left:14px;top:12px;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 9px;min-width:0;background:linear-gradient(110deg,#090a10ed,#101019dd);border:1px solid #b20d2c;border-radius:10px 4px 10px 4px;box-shadow:0 0 14px #ed102c33}
+#online img{width:28px;height:28px;object-fit:cover;border-radius:50%;border:1px solid #9b1830;background:#17131a}
+#online strong{font-size:clamp(11px,1vw,14px);letter-spacing:.02em}#online em{font-style:normal;color:#19e36d;margin-left:3px}
+#party{position:absolute;z-index:4;top:55%;left:2.4%;width:34%;transform:translateY(-50%);display:flex;gap:8px;align-items:center;justify-content:flex-start;padding:0;}
+#party .slot{flex:0 0 auto;width:clamp(42px,4.2vw,62px);height:clamp(44px,4.6vw,66px);font-size:clamp(18px,1.8vw,26px);padding:3px;background:linear-gradient(145deg,#08090deF,#160a10eF);border:1px solid #c5c6d0;border-radius:9px;box-shadow:0 5px 16px #0009,inset 0 0 14px #ffffff08}
+#party .slot:first-child{width:clamp(76px,7.5vw,112px);height:clamp(56px,6vw,82px);font-size:clamp(11px,1vw,15px);font-weight:bold;border:1px solid #ed1a39;background:linear-gradient(145deg,#12090e,#260812);text-transform:uppercase;line-height:1.25}
+#party .slot.plus{font-size:clamp(20px,2vw,28px);font-family:Arial,sans-serif}
+#party span{width:0!important;flex:0 0 0!important;display:block}
+#side{position:absolute;z-index:5;right:3%;top:57%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;width:clamp(155px,15vw,205px)}
+#side button,#side select{width:100%;min-height:34px;text-align:left;font-weight:bold;font-size:clamp(10px,.95vw,13px);padding:6px 9px;border-color:#aab2c6;background:linear-gradient(110deg,rgba(10,10,17,.94),rgba(28,9,17,.90));}
+#side #play{margin-top:3px;text-align:center;min-height:49px;font-size:clamp(14px,1.35vw,19px);font-weight:900;text-transform:uppercase;font-style:italic;letter-spacing:.03em;border:1.5px solid #ff1c3b;background:linear-gradient(110deg,#16080d,#350812 58%,#10070b);box-shadow:0 0 14px #ff092d55,inset 0 0 16px #ff163022;transform:skewX(-4deg)}
+#side #play:hover{box-shadow:0 0 22px #ff092d99,inset 0 0 18px #ff163044}
+#bottom{position:absolute;z-index:5;bottom:9px;left:145px;right:12px;min-height:38px;display:flex;align-items:center;justify-content:center;padding:4px 7px;background:linear-gradient(90deg,rgba(5,5,9,.91),rgba(18,8,14,.92),rgba(5,5,9,.91));border:1px solid #8f8790;border-radius:9px;box-shadow:0 0 15px #000b,inset 0 0 14px #ff20300b}
+#bottom .row{gap:5px;justify-content:center;flex-wrap:wrap}
+#bottom b{font-family:Arial,sans-serif;font-size:clamp(9px,.72vw,11px);letter-spacing:.02em;color:#f0e9df;white-space:nowrap}
+#bottom button,#bottom select{font-family:Arial,sans-serif;font-size:clamp(9px,.72vw,11px);font-weight:700;letter-spacing:0;border-radius:6px;padding:6px 8px;white-space:nowrap}
+#bottom select{max-width:130px}
+details{position:absolute;z-index:6;left:12px;bottom:9px;min-width:118px;background:rgba(7,7,12,.96);border:1px solid #9b9eaa;border-radius:8px;padding:7px 10px;box-shadow:0 0 14px #000a}
+details summary{font-size:12px;font-weight:bold;cursor:pointer;letter-spacing:.04em}details label{display:block;margin:7px 0;font:11px Arial,sans-serif}
+#dot{position:fixed;z-index:2;top:50%;left:50%;width:4px;height:4px;margin:-2px;background:var(--bone)}#prompt{position:fixed;z-index:2;top:56%;width:100%;text-align:center;pointer-events:none}
+@media(max-width:900px){#online{left:9px;top:8px;padding:5px 9px 5px 7px}#online img{width:24px;height:24px}#title{top:2.5%}#title h1{font-size:clamp(27px,5vw,40px)}#party{top:52%;left:1.5%;width:38%;gap:5px}#party .slot{width:42px;height:45px}#party .slot:first-child{width:68px;height:52px;font-size:11px}#side{right:9px;top:56%;width:150px;gap:5px}#side button,#side select{min-height:30px;padding:5px 7px;font-size:11px}#side #play{min-height:42px;font-size:14px}#bottom{left:112px;right:8px;bottom:6px;min-height:0;padding:4px}#bottom .row{gap:3px}#bottom button,#bottom select{padding:5px 6px;font-size:9px}#bottom select{max-width:105px}details{left:8px;bottom:7px;min-width:94px;padding:6px 8px}details summary{font-size:10px}}
+@media(max-width:560px){#title{top:4%}#title h1{font-size:28px}#title small{font-size:7px;padding-top:3px}#party{top:48%;left:2%;width:32%;gap:3px;flex-wrap:wrap}#party .slot{width:34px;height:38px;font-size:17px}#party .slot:first-child{width:55px;height:42px;font-size:9px}#party .slot.plus{font-size:18px}#side{top:auto;bottom:62px;right:7px;width:132px}#side button,#side select{min-height:27px;font-size:10px;padding:4px 6px}#side #play{min-height:36px;font-size:12px}#bottom{left:7px;right:7px;bottom:5px;min-height:0;padding:4px}#bottom .row{gap:3px}#bottom b{font-size:8px}#bottom button,#bottom select{padding:4px 5px;font-size:8px}#bottom select{max-width:90px}details{bottom:92px;left:7px}}
+</style></head><body>
+<div id="dot"></div><div id="prompt"></div>
+<div id="menu">
+ <div id="online"><span style="font-size:27px">☠</span><strong>Phantom <em>● Online</em></strong></div>
+ <div id="title"><h1>PHANTOM</h1>BEYOND THE FEAR<br><small>MADE BY SIDDHARTH SADHWANI</small></div>
+ <div id="party"><button class="slot" style="font-size:16px">You<br>Ready</button><button class="slot plus">+</button><span></span><button class="slot plus">+</button><button class="slot plus">+</button></div>
+ <div id="side"><select id="map"></select><button id="play">Start investigation</button></div>
+ <div id="bottom"></div>
+ <details><summary>Settings</summary>
+  <div><select id="quality"><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select>
+  <label>Look <input id="sens" type="range" min="0.5" max="4" step="0.1"></label><label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+  <label><input id="invert" type="checkbox">Invert Y</label><label><input id="bob" type="checkbox">Head bob</label></div></details>
+</div>
+<div id="boot" style="position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#07090f;color:#eee;font: bold 14px Arial,sans-serif;letter-spacing:2px;pointer-events:none">LOADING PHANTOM…</div><div id="error" style="position:fixed;left:8px;right:8px;top:35%;z-index:9;color:#ff9090;white-space:pre-wrap;font:14px monospace;pointer-events:none"></div>
+<script>
+function report(e){console.error(e);document.getElementById('error').textContent='Game error (screenshot this):\n'+String((e&&(e.stack||e.message))||e).slice(0,500)}
+addEventListener('error',e=>report(e.error||e.message));addEventListener('unhandledrejection',e=>report(e.reason));setTimeout(()=>{const b=document.getElementById('boot');if(b)b.remove()},12000);
+</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","rapier":"/vendor/rapier/rapier.es.js"}}</script>
+<script type="module" src="/src/core/main.js" onerror="report('Could not load /src/core/main.js. Check Render static file paths and deployment.')"></script>
+</body></html>
